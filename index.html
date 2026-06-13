@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Name — Portfolio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            accent: {
+              DEFAULT: '#8b5cf6',
+              light: '#a78bfa',
+              glow: 'rgba(139,92,246,0.25)',
+            }
+          },
+          animation: {
+            'fade-up': 'fadeUp 0.6s ease forwards',
+            'blink': 'blink 1s step-end infinite',
+          },
+          keyframes: {
+            fadeUp: { '0%': { opacity: 0, transform: 'translateY(24px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
+            blink: { '0%,100%': { opacity: 1 }, '50%': { opacity: 0 } },
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #0f172a; }
+
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #1e293b; }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #3b82f6, #8b5cf6, #10b981); border-radius: 3px; }
+
+    /* reveal animation */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* 3-color gradient text: blue → purple → green */
+    .gradient-text {
+      background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #34d399 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* glow card — blue base */
+    .glow-card {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid rgba(59, 130, 246, 0.12);
+      backdrop-filter: blur(8px);
+      transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+    }
+    .glow-card:hover {
+      border-color: rgba(59, 130, 246, 0.45);
+      box-shadow: 0 0 28px rgba(59, 130, 246, 0.18);
+      transform: translateY(-4px);
+    }
+
+    /* skill badges — per-category color */
+    .badge-blue {
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      color: #93c5fd;
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    .badge-blue:hover { background: rgba(59, 130, 246, 0.25); box-shadow: 0 0 12px rgba(59, 130, 246, 0.3); }
+
+    .badge-purple {
+      background: rgba(139, 92, 246, 0.1);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      color: #c4b5fd;
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    .badge-purple:hover { background: rgba(139, 92, 246, 0.25); box-shadow: 0 0 12px rgba(139, 92, 246, 0.3); }
+
+    .badge-green {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #6ee7b7;
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    .badge-green:hover { background: rgba(16, 185, 129, 0.25); box-shadow: 0 0 12px rgba(16, 185, 129, 0.3); }
+
+    /* nav link active indicator — tri-color */
+    .nav-link { position: relative; }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #3b82f6, #8b5cf6, #10b981);
+      border-radius: 2px;
+      transform: scaleX(0);
+      transition: transform 0.3s;
+    }
+    .nav-link:hover::after, .nav-link.active::after { transform: scaleX(1); }
+
+    /* hero grid bg — blue tint */
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(59,130,246,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(59,130,246,0.05) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    /* blob */
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.18;
+      pointer-events: none;
+    }
+
+    /* project card top accent borders */
+    .card-accent-blue  { border-top: 2px solid #3b82f6; }
+    .card-accent-purple { border-top: 2px solid #8b5cf6; }
+    .card-accent-green { border-top: 2px solid #10b981; }
+  </style>
+</head>
+<body class="text-slate-200 antialiased">
+
+  <!-- ───── NAV ───── -->
+  <nav id="navbar" class="fixed top-0 inset-x-0 z-50 transition-all duration-300">
+    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+      <span class="font-bold text-lg gradient-text tracking-tight">&lt;YourName /&gt;</span>
+      <div class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-400">
+        <a href="#about"    class="nav-link hover:text-white transition-colors">About</a>
+        <a href="#skills"   class="nav-link hover:text-white transition-colors">Skills</a>
+        <a href="#projects" class="nav-link hover:text-white transition-colors">Projects</a>
+        <a href="#contact"  class="nav-link hover:text-white transition-colors">Contact</a>
+      </div>
+      <a href="#contact"
+         class="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold
+                text-white transition-all shadow-lg hover:scale-105"
+         style="background: linear-gradient(90deg, #2563eb, #7c3aed); box-shadow: 0 4px 20px rgba(59,130,246,0.3);">
+        연락하기
+      </a>
+      <!-- mobile menu btn -->
+      <button id="menu-btn" class="md:hidden p-2 text-slate-400 hover:text-white" aria-label="메뉴 열기">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path id="menu-icon" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+    </div>
+    <!-- mobile dropdown -->
+    <div id="mobile-menu" class="hidden md:hidden bg-slate-900/95 backdrop-blur-md border-t border-slate-800">
+      <div class="max-w-6xl mx-auto px-6 py-4 flex flex-col gap-4 text-sm font-medium text-slate-300">
+        <a href="#about"    class="hover:text-blue-400 transition-colors"    onclick="closeMobileMenu()">About</a>
+        <a href="#skills"   class="hover:text-violet-400 transition-colors" onclick="closeMobileMenu()">Skills</a>
+        <a href="#projects" class="hover:text-emerald-400 transition-colors" onclick="closeMobileMenu()">Projects</a>
+        <a href="#contact"  class="hover:text-blue-400 transition-colors"   onclick="closeMobileMenu()">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ───── HERO ───── -->
+  <section id="hero" class="relative min-h-screen flex items-center justify-center grid-bg overflow-hidden pt-16">
+    <!-- blobs: blue + purple + green -->
+    <div class="blob w-96 h-96 bg-blue-600   top-1/4  left-1/4  -translate-x-1/2 -translate-y-1/2"></div>
+    <div class="blob w-80 h-80 bg-violet-600 bottom-1/3 right-1/4  translate-x-1/2  translate-y-1/2"></div>
+    <div class="blob w-72 h-72 bg-emerald-600 top-1/2  right-1/3  translate-x-1/3 -translate-y-1/3"></div>
+
+    <div class="relative z-10 text-center max-w-3xl mx-auto px-6">
+      <!-- avatar -->
+      <div class="inline-flex items-center justify-center w-24 h-24 rounded-full mb-6
+                  bg-slate-800 text-4xl shadow-xl"
+           style="ring: 2px solid; box-shadow: 0 0 0 2px rgba(59,130,246,0.4), 0 8px 32px rgba(59,130,246,0.2);">
+        👨‍💻
+      </div>
+
+      <p class="font-semibold tracking-widest uppercase text-sm mb-3 animate-fade-up gradient-text">
+        Hello, World!
+      </p>
+      <h1 class="text-5xl md:text-7xl font-extrabold text-white mb-4 leading-tight"
+          style="animation: fadeUp 0.6s 0.1s ease both">
+        Your <span class="gradient-text">Name</span>
+      </h1>
+      <p class="text-xl md:text-2xl text-slate-400 font-medium mb-6"
+         style="animation: fadeUp 0.6s 0.2s ease both">
+        Frontend Developer &amp; UI Enthusiast
+      </p>
+      <p class="text-slate-400 max-w-lg mx-auto leading-relaxed mb-10"
+         style="animation: fadeUp 0.6s 0.3s ease both">
+        웹을 통해 아이디어를 현실로 만드는 개발자입니다.<br/>
+        좋은 사용자 경험과 깔끔한 코드를 추구합니다.
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-4 justify-center"
+           style="animation: fadeUp 0.6s 0.4s ease both">
+        <a href="#projects"
+           class="px-7 py-3 rounded-full text-white font-semibold transition-all hover:scale-105"
+           style="background: linear-gradient(90deg, #2563eb, #7c3aed); box-shadow: 0 4px 24px rgba(59,130,246,0.35);">
+          프로젝트 보기
+        </a>
+        <a href="#contact"
+           class="px-7 py-3 rounded-full border border-slate-600 hover:border-emerald-400
+                  text-slate-300 hover:text-emerald-300 font-semibold transition-all hover:scale-105">
+          연락하기
+        </a>
+      </div>
+
+    </div>
+
+    <!-- scroll indicator — section 기준으로 바닥 고정 -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-slate-600 z-10"
+         style="animation: fadeUp 0.6s 0.8s ease both">
+      <span class="text-xs tracking-widest uppercase">Scroll</span>
+      <div class="w-px h-10 bg-gradient-to-b from-slate-600 to-transparent"></div>
+    </div>
+  </section>
+
+  <!-- ───── ABOUT ───── -->
+  <section id="about" class="py-24 max-w-6xl mx-auto px-6">
+    <div class="reveal grid md:grid-cols-2 gap-16 items-center">
+      <!-- left: text -->
+      <div>
+        <p class="text-blue-400 font-semibold tracking-widest uppercase text-sm mb-3">About Me</p>
+        <h2 class="text-4xl font-bold text-white mb-6">저는 이런 사람입니다</h2>
+        <p class="text-slate-400 leading-relaxed mb-4">
+          안녕하세요! 저는 <strong class="text-white">Your Name</strong>입니다.
+          사용자 중심의 인터페이스를 설계하고 구현하는 데 열정을 가진 프론트엔드 개발자입니다.
+        </p>
+        <p class="text-slate-400 leading-relaxed mb-4">
+          복잡한 문제를 단순하고 우아하게 해결하는 것을 즐기며, 항상 최신 웹 기술 트렌드를
+          공부하고 적용하기 위해 노력하고 있습니다.
+        </p>
+        <p class="text-slate-400 leading-relaxed mb-8">
+          여가 시간에는 오픈소스 프로젝트에 기여하거나 새로운 사이드 프로젝트를 만들며
+          성장하고 있습니다.
+        </p>
+        <!-- stats -->
+        <div class="grid grid-cols-3 gap-4">
+          <div class="text-center p-4 rounded-xl bg-slate-800/50 border border-slate-700/50">
+            <div class="text-2xl font-bold gradient-text">3+</div>
+            <div class="text-xs text-slate-500 mt-1">Years Exp.</div>
+          </div>
+          <div class="text-center p-4 rounded-xl bg-slate-800/50 border border-slate-700/50">
+            <div class="text-2xl font-bold gradient-text">10+</div>
+            <div class="text-xs text-slate-500 mt-1">Projects</div>
+          </div>
+          <div class="text-center p-4 rounded-xl bg-slate-800/50 border border-slate-700/50">
+            <div class="text-2xl font-bold gradient-text">∞</div>
+            <div class="text-xs text-slate-500 mt-1">Coffees</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- right: card -->
+      <div class="reveal flex justify-center">
+        <div class="glow-card rounded-2xl p-8 w-full max-w-sm">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="w-12 h-12 rounded-full bg-blue-900/50 flex items-center justify-center text-2xl">👤</div>
+            <div>
+              <p class="font-semibold text-white">Your Name</p>
+              <p class="text-sm gradient-text font-medium">Frontend Developer</p>
+            </div>
+          </div>
+          <div class="space-y-3 text-sm">
+            <div class="flex items-center gap-3 text-slate-400">
+              <span class="text-blue-400">📍</span> Seoul, South Korea
+            </div>
+            <div class="flex items-center gap-3 text-slate-400">
+              <span class="text-violet-400">🎓</span> Computer Science, XX University
+            </div>
+            <div class="flex items-center gap-3 text-slate-400">
+              <span class="text-emerald-400">💼</span> Open to opportunities
+            </div>
+            <div class="flex items-center gap-3 text-slate-400">
+              <span class="text-blue-400">✉️</span> your@email.com
+            </div>
+          </div>
+          <div class="mt-6 pt-6 border-t border-slate-700/50">
+            <a href="#" download
+               class="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg
+                      bg-blue-600/20 border border-blue-500/30 text-blue-300
+                      hover:bg-blue-600/30 transition-colors text-sm font-medium">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              Resume 다운로드
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── SKILLS ───── -->
+  <section id="skills" class="py-24 bg-slate-900/40">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="reveal text-center mb-16">
+        <p class="gradient-text font-semibold tracking-widest uppercase text-sm mb-3">Skills</p>
+        <h2 class="text-4xl font-bold text-white">기술 스택</h2>
+      </div>
+
+      <div class="reveal grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- Frontend — Blue -->
+        <div class="glow-card card-accent-blue rounded-2xl p-6">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-10 h-10 rounded-lg bg-blue-900/50 flex items-center justify-center text-xl">🎨</div>
+            <h3 class="font-semibold text-blue-300">Frontend</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="badge-blue px-3 py-1.5 rounded-full text-xs font-medium">HTML5</span>
+            <span class="badge-blue px-3 py-1.5 rounded-full text-xs font-medium">CSS3</span>
+            <span class="badge-blue px-3 py-1.5 rounded-full text-xs font-medium">JavaScript</span>
+            <span class="badge-blue px-3 py-1.5 rounded-full text-xs font-medium">TypeScript</span>
+            <span class="badge-blue px-3 py-1.5 rounded-full text-xs font-medium">React</span>
+            <span class="badge-blue px-3 py-1.5 rounded-full text-xs font-medium">Next.js</span>
+            <span class="badge-blue px-3 py-1.5 rounded-full text-xs font-medium">Tailwind CSS</span>
+          </div>
+        </div>
+
+        <!-- Backend — Purple -->
+        <div class="glow-card card-accent-purple rounded-2xl p-6">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-10 h-10 rounded-lg bg-violet-900/50 flex items-center justify-center text-xl">⚙️</div>
+            <h3 class="font-semibold text-violet-300">Backend</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="badge-purple px-3 py-1.5 rounded-full text-xs font-medium">Node.js</span>
+            <span class="badge-purple px-3 py-1.5 rounded-full text-xs font-medium">Python</span>
+            <span class="badge-purple px-3 py-1.5 rounded-full text-xs font-medium">Express</span>
+            <span class="badge-purple px-3 py-1.5 rounded-full text-xs font-medium">REST API</span>
+            <span class="badge-purple px-3 py-1.5 rounded-full text-xs font-medium">SQL</span>
+            <span class="badge-purple px-3 py-1.5 rounded-full text-xs font-medium">PostgreSQL</span>
+          </div>
+        </div>
+
+        <!-- Tools — Green -->
+        <div class="glow-card card-accent-green rounded-2xl p-6">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-10 h-10 rounded-lg bg-emerald-900/50 flex items-center justify-center text-xl">🛠️</div>
+            <h3 class="font-semibold text-emerald-300">Tools & Others</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="badge-green px-3 py-1.5 rounded-full text-xs font-medium">Git</span>
+            <span class="badge-green px-3 py-1.5 rounded-full text-xs font-medium">GitHub</span>
+            <span class="badge-green px-3 py-1.5 rounded-full text-xs font-medium">Figma</span>
+            <span class="badge-green px-3 py-1.5 rounded-full text-xs font-medium">Docker</span>
+            <span class="badge-green px-3 py-1.5 rounded-full text-xs font-medium">VS Code</span>
+            <span class="badge-green px-3 py-1.5 rounded-full text-xs font-medium">Vercel</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── PROJECTS ───── -->
+  <section id="projects" class="py-24 max-w-6xl mx-auto px-6">
+    <div class="reveal text-center mb-16">
+      <p class="gradient-text font-semibold tracking-widest uppercase text-sm mb-3">Projects</p>
+      <h2 class="text-4xl font-bold text-white">포트폴리오</h2>
+      <p class="text-slate-400 mt-4 max-w-xl mx-auto">직접 만든 프로젝트들입니다. 각 카드를 클릭해 자세히 확인하세요.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- Project Card 1 — Blue -->
+      <div class="reveal glow-card card-accent-blue rounded-2xl overflow-hidden group">
+        <div class="h-44 bg-gradient-to-br from-blue-900/70 to-blue-700/30 flex items-center justify-center text-6xl
+                    group-hover:scale-105 transition-transform duration-500 overflow-hidden relative">
+          <div class="absolute inset-0 bg-blue-500/10"></div>
+          <span class="relative z-10">🛒</span>
+        </div>
+        <div class="p-6">
+          <div class="flex items-start justify-between mb-3">
+            <h3 class="font-bold text-white text-lg">E-Commerce App</h3>
+            <span class="badge-blue text-xs px-2.5 py-1 rounded-full font-medium">React</span>
+          </div>
+          <p class="text-slate-400 text-sm leading-relaxed mb-5">
+            React와 Node.js로 제작한 풀스택 쇼핑몰 앱입니다.
+            장바구니, 결제, 사용자 인증 기능을 포함합니다.
+          </p>
+          <div class="flex gap-3">
+            <a href="#" class="flex-1 text-center py-2 rounded-lg text-xs font-semibold
+                               bg-blue-600/20 border border-blue-500/30 text-blue-300 hover:bg-blue-600/30 transition-colors">
+              Live Demo
+            </a>
+            <a href="#" class="flex-1 text-center py-2 rounded-lg text-xs font-semibold
+                               bg-slate-700/50 border border-slate-600/30 text-slate-300 hover:bg-slate-700 transition-colors">
+              GitHub
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project Card 2 — Purple -->
+      <div class="reveal glow-card card-accent-purple rounded-2xl overflow-hidden group">
+        <div class="h-44 bg-gradient-to-br from-violet-900/70 to-violet-700/30 flex items-center justify-center text-6xl
+                    group-hover:scale-105 transition-transform duration-500 overflow-hidden relative">
+          <div class="absolute inset-0 bg-violet-500/10"></div>
+          <span class="relative z-10">📊</span>
+        </div>
+        <div class="p-6">
+          <div class="flex items-start justify-between mb-3">
+            <h3 class="font-bold text-white text-lg">Dashboard UI</h3>
+            <span class="badge-purple text-xs px-2.5 py-1 rounded-full font-medium">Next.js</span>
+          </div>
+          <p class="text-slate-400 text-sm leading-relaxed mb-5">
+            실시간 데이터 시각화 대시보드입니다.
+            Chart.js와 WebSocket을 활용해 라이브 데이터를 표시합니다.
+          </p>
+          <div class="flex gap-3">
+            <a href="#" class="flex-1 text-center py-2 rounded-lg text-xs font-semibold
+                               bg-violet-600/20 border border-violet-500/30 text-violet-300 hover:bg-violet-600/30 transition-colors">
+              Live Demo
+            </a>
+            <a href="#" class="flex-1 text-center py-2 rounded-lg text-xs font-semibold
+                               bg-slate-700/50 border border-slate-600/30 text-slate-300 hover:bg-slate-700 transition-colors">
+              GitHub
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project Card 3 — Green -->
+      <div class="reveal glow-card card-accent-green rounded-2xl overflow-hidden group">
+        <div class="h-44 bg-gradient-to-br from-emerald-900/70 to-emerald-700/30 flex items-center justify-center text-6xl
+                    group-hover:scale-105 transition-transform duration-500 overflow-hidden relative">
+          <div class="absolute inset-0 bg-emerald-500/10"></div>
+          <span class="relative z-10">🤖</span>
+        </div>
+        <div class="p-6">
+          <div class="flex items-start justify-between mb-3">
+            <h3 class="font-bold text-white text-lg">AI Chat Bot</h3>
+            <span class="badge-green text-xs px-2.5 py-1 rounded-full font-medium">Python</span>
+          </div>
+          <p class="text-slate-400 text-sm leading-relaxed mb-5">
+            OpenAI API를 활용한 대화형 챗봇입니다.
+            컨텍스트 유지와 스트리밍 응답 기능을 구현했습니다.
+          </p>
+          <div class="flex gap-3">
+            <a href="#" class="flex-1 text-center py-2 rounded-lg text-xs font-semibold
+                               bg-emerald-600/20 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-600/30 transition-colors">
+              Live Demo
+            </a>
+            <a href="#" class="flex-1 text-center py-2 rounded-lg text-xs font-semibold
+                               bg-slate-700/50 border border-slate-600/30 text-slate-300 hover:bg-slate-700 transition-colors">
+              GitHub
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- more projects link -->
+    <div class="reveal text-center mt-12">
+      <a href="https://github.com/yourusername" target="_blank" rel="noopener noreferrer"
+         class="inline-flex items-center gap-2 text-slate-400 hover:text-blue-400 transition-colors text-sm font-medium">
+        더 많은 프로젝트 보기
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+        </svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- ───── CONTACT ───── -->
+  <section id="contact" class="py-24 bg-slate-900/40">
+    <div class="max-w-3xl mx-auto px-6 text-center">
+      <div class="reveal">
+        <p class="gradient-text font-semibold tracking-widest uppercase text-sm mb-3">Contact</p>
+        <h2 class="text-4xl font-bold text-white mb-4">함께 일해요</h2>
+        <p class="text-slate-400 leading-relaxed mb-12 max-w-lg mx-auto">
+          새로운 기회나 협업에 열려 있습니다. 아이디어가 있으시면 편하게 연락해 주세요!
+        </p>
+      </div>
+
+      <!-- contact cards -->
+      <div class="reveal grid sm:grid-cols-3 gap-4 mb-12">
+        <a href="mailto:your@email.com"
+           class="glow-card rounded-2xl p-6 flex flex-col items-center gap-3 group">
+          <div class="w-12 h-12 rounded-full bg-blue-900/50 flex items-center justify-center text-2xl
+                      group-hover:scale-110 transition-transform">✉️</div>
+          <div>
+            <p class="text-xs text-slate-500 mb-1">Email</p>
+            <p class="text-sm text-slate-300 font-medium">your@email.com</p>
+          </div>
+        </a>
+        <a href="https://github.com/yourusername" target="_blank" rel="noopener noreferrer"
+           class="glow-card rounded-2xl p-6 flex flex-col items-center gap-3 group">
+          <div class="w-12 h-12 rounded-full bg-slate-700/50 flex items-center justify-center text-2xl
+                      group-hover:scale-110 transition-transform">
+            <svg class="w-6 h-6 text-slate-300" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.38.6.11.82-.26.82-.58 0-.28-.01-1.04-.02-2.04-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.48.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 013-.4c1.02.005 2.04.14 3 .4 2.28-1.55 3.29-1.23 3.29-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22 0 1.6-.01 2.9-.01 3.29 0 .32.21.7.82.58C20.56 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 mb-1">GitHub</p>
+            <p class="text-sm text-slate-300 font-medium">@yourusername</p>
+          </div>
+        </a>
+        <a href="https://linkedin.com/in/yourprofile" target="_blank" rel="noopener noreferrer"
+           class="glow-card rounded-2xl p-6 flex flex-col items-center gap-3 group">
+          <div class="w-12 h-12 rounded-full bg-blue-900/50 flex items-center justify-center
+                      group-hover:scale-110 transition-transform">
+            <svg class="w-6 h-6 text-blue-400" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.95v5.66H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.35-1.85 3.58 0 4.24 2.36 4.24 5.43v6.31zM5.34 7.43a2.06 2.06 0 110-4.12 2.06 2.06 0 010 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45C23.21 24 24 23.23 24 22.28V1.72C24 .77 23.21 0 22.22 0z"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 mb-1">LinkedIn</p>
+            <p class="text-sm text-slate-300 font-medium">in/yourprofile</p>
+          </div>
+        </a>
+      </div>
+
+      <div class="reveal">
+        <a href="mailto:your@email.com"
+           class="inline-flex items-center gap-3 px-8 py-4 rounded-full
+                  text-white font-semibold transition-all hover:scale-105"
+           style="background: linear-gradient(90deg, #2563eb, #7c3aed, #059669); box-shadow: 0 4px 28px rgba(59,130,246,0.35);">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+          </svg>
+          이메일 보내기
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── FOOTER ───── -->
+  <footer class="border-t border-slate-800 py-8">
+    <div class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p class="text-slate-500 text-sm">© 2026 Your Name. All rights reserved.</p>
+      <p class="text-slate-600 text-sm">Made with <span class="gradient-text font-bold">♥</span> using HTML, CSS &amp; JS</p>
+    </div>
+  </footer>
+
+  <!-- ───── SCRIPTS ───── -->
+  <script>
+    // ── Navbar scroll effect ──
+    const navbar = document.getElementById('navbar')
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 20) {
+        navbar.classList.add('bg-slate-900/95', 'backdrop-blur-md', 'border-b', 'border-slate-800/60', 'shadow-xl', 'shadow-slate-900/50')
+      } else {
+        navbar.classList.remove('bg-slate-900/95', 'backdrop-blur-md', 'border-b', 'border-slate-800/60', 'shadow-xl', 'shadow-slate-900/50')
+      }
+    })
+
+    // ── Mobile menu ──
+    document.getElementById('menu-btn').addEventListener('click', () => {
+      const menu = document.getElementById('mobile-menu')
+      menu.classList.toggle('hidden')
+    })
+    function closeMobileMenu() {
+      document.getElementById('mobile-menu').classList.add('hidden')
+    }
+
+    // ── Scroll reveal ──
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 80)
+          revealObserver.unobserve(entry.target)
+        }
+      })
+    }, { threshold: 0.12 })
+
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el))
+
+    // ── Active nav link on scroll ──
+    const sections = ['about', 'skills', 'projects', 'contact']
+    const navLinks = document.querySelectorAll('.nav-link')
+
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          navLinks.forEach(l => l.classList.remove('active'))
+          const active = document.querySelector(`.nav-link[href="#${entry.target.id}"]`)
+          if (active) active.classList.add('active')
+        }
+      })
+    }, { rootMargin: '-40% 0px -55% 0px' })
+
+    sections.forEach(id => {
+      const el = document.getElementById(id)
+      if (el) sectionObserver.observe(el)
+    })
+  </script>
+
+</body>
+</html>
